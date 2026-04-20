@@ -1,0 +1,1982 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>計算ドリル - 予習シリーズ4年上対応</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+    background: linear-gradient(135deg, #f5f7fa 0%, #e8eef5 100%);
+    color: #222;
+    min-height: 100vh;
+    padding: 16px;
+  }
+  .container { max-width: 720px; margin: 0 auto; }
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  h1 { margin: 0 0 8px; font-size: 22px; color: #2c5282; }
+  h2 { margin: 0 0 12px; font-size: 18px; color: #2c5282; }
+  .subtitle { color: #666; font-size: 13px; margin-bottom: 16px; }
+
+  /* 設定画面 */
+  .config-group { margin-bottom: 18px; }
+  .config-label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 14px; color: #444; }
+  .option-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; }
+  .option-btn {
+    padding: 10px 8px;
+    border: 2px solid #cbd5e0;
+    border-radius: 10px;
+    background: #fff;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.15s;
+    text-align: center;
+  }
+  .option-btn.selected { border-color: #3182ce; background: #ebf4ff; color: #2c5282; }
+  .option-btn:active { transform: scale(0.97); }
+
+  .checkbox-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+  .check-btn {
+    padding: 10px;
+    border: 2px solid #cbd5e0;
+    border-radius: 10px;
+    background: #fff;
+    cursor: pointer;
+    font-size: 13px;
+    text-align: left;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .check-btn.checked { border-color: #38a169; background: #f0fff4; }
+  .check-btn .mark {
+    width: 20px; height: 20px; border: 2px solid #cbd5e0; border-radius: 4px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    background: #fff; font-size: 14px; color: #38a169;
+  }
+  .check-btn.checked .mark { border-color: #38a169; }
+
+  .primary-btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    background: #3182ce;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+  .primary-btn:active { background: #2c5282; }
+  .primary-btn:disabled { background: #a0aec0; cursor: not-allowed; }
+
+  .secondary-btn {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #cbd5e0;
+    border-radius: 12px;
+    background: #fff;
+    color: #444;
+    font-size: 15px;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+
+  /* セッション画面 */
+  .session-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  .timer {
+    font-size: 20px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #2c5282;
+  }
+  .timer.warning { color: #dd6b20; }
+  .timer.danger { color: #e53e3e; animation: pulse 0.6s infinite alternate; }
+  @keyframes pulse { to { opacity: 0.5; } }
+  .progress-text { font-size: 13px; color: #666; }
+
+  .question-timer-bar {
+    height: 6px;
+    background: #e2e8f0;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .question-timer-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #48bb78, #f6e05e, #e53e3e);
+    transition: width 0.1s linear;
+    width: 100%;
+  }
+
+  .question-box {
+    background: #fff;
+    border-radius: 16px;
+    padding: 28px 20px;
+    text-align: center;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    margin-bottom: 20px;
+  }
+  .question-category {
+    font-size: 12px;
+    color: #718096;
+    margin-bottom: 10px;
+  }
+  .question-text {
+    font-size: 32px;
+    font-weight: 700;
+    color: #1a202c;
+    letter-spacing: 0.02em;
+    line-height: 1.4;
+    margin: 10px 0;
+    word-break: break-all;
+  }
+  .question-text .frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    margin: 0 3px;
+    font-size: 0.72em;
+    line-height: 1.1;
+  }
+  .question-text .frac .num { border-bottom: 2px solid #1a202c; padding: 0 4px; }
+  .question-text .frac .den { padding: 0 4px; }
+  .question-text .frac.mixed { flex-direction: row; align-items: center; }
+  .question-text .frac.mixed .whole { font-size: 1.38em; margin-right: 4px; }
+
+  .answer-input {
+    width: 100%;
+    padding: 16px;
+    font-size: 24px;
+    border: 2px solid #cbd5e0;
+    border-radius: 12px;
+    text-align: center;
+    font-weight: 600;
+    background: #fff;
+    color: #1a202c;
+  }
+  .answer-input:focus { outline: none; border-color: #3182ce; }
+  .answer-hint { font-size: 12px; color: #718096; margin-top: 6px; text-align: center; }
+
+  .submit-btn {
+    width: 100%;
+    padding: 16px;
+    margin-top: 12px;
+    border: none;
+    border-radius: 12px;
+    background: #38a169;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .submit-btn:active { background: #2f855a; }
+
+  .skip-btn {
+    width: 100%;
+    padding: 10px;
+    margin-top: 8px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #fff;
+    color: #718096;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  /* フィードバック */
+  .feedback {
+    padding: 16px;
+    border-radius: 12px;
+    margin-top: 12px;
+    text-align: center;
+    font-weight: 600;
+  }
+  .feedback.correct { background: #c6f6d5; color: #22543d; }
+  .feedback.wrong { background: #fed7d7; color: #742a2a; }
+  .feedback.timeout { background: #feebc8; color: #7b341e; }
+
+  /* 結果画面 */
+  .result-header {
+    text-align: center;
+    padding: 20px 0;
+  }
+  .result-header .score {
+    font-size: 48px;
+    font-weight: 800;
+    color: #2c5282;
+    margin: 8px 0;
+  }
+  .result-header .rate { font-size: 14px; color: #666; }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin: 16px 0;
+  }
+  .stat-card {
+    background: #f7fafc;
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+  }
+  .stat-card .label { font-size: 11px; color: #718096; }
+  .stat-card .value { font-size: 22px; font-weight: 700; color: #2c5282; margin-top: 4px; }
+
+  .mistakes-list { margin-top: 8px; }
+  .mistake-item {
+    padding: 10px 12px;
+    background: #fff5f5;
+    border-left: 3px solid #fc8181;
+    border-radius: 6px;
+    margin-bottom: 6px;
+    font-size: 13px;
+  }
+  .mistake-item .q { font-weight: 600; font-family: 'Menlo', monospace; }
+  .mistake-item .detail { color: #666; margin-top: 3px; font-size: 12px; }
+
+  /* マーク式マス目入力 */
+  .mark-input-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    margin: 12px 0;
+  }
+  .mark-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .mark-label {
+    font-size: 11px;
+    color: #718096;
+    font-weight: 500;
+  }
+  .mark-box {
+    width: 56px;
+    height: 56px;
+    border: 2px solid #cbd5e0;
+    border-radius: 10px;
+    font-size: 28px;
+    font-weight: 700;
+    text-align: center;
+    color: #1a202c;
+    background: #fff;
+    padding: 0;
+  }
+  .mark-box.active {
+    border-color: #3182ce;
+    background: #ebf4ff;
+    box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.2);
+  }
+  .mark-box.empty-ok {
+    background: #f7fafc;
+  }
+  .mark-frac {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+  .mark-frac .mark-cell { gap: 2px; }
+  .mark-line {
+    width: 60px;
+    height: 3px;
+    background: #1a202c;
+    border-radius: 2px;
+  }
+  .mark-notice {
+    text-align: center;
+    font-size: 12px;
+    color: #718096;
+    margin-top: 6px;
+    padding: 0 8px;
+    line-height: 1.5;
+  }
+
+  /* 履歴グラフ */
+  .history-chart {
+    width: 100%;
+    height: 160px;
+    background: #fff;
+    border-radius: 10px;
+    position: relative;
+  }
+
+  .tab-bar { display: flex; gap: 4px; margin-bottom: 12px; }
+  .tab-btn {
+    flex: 1;
+    padding: 8px;
+    border: none;
+    background: #edf2f7;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .tab-btn.active { background: #3182ce; color: #fff; }
+
+  .hidden { display: none !important; }
+
+  /* 数字キーパッド (モバイル優先) */
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .keypad button {
+    padding: 16px;
+    font-size: 22px;
+    font-weight: 600;
+    border: 1px solid #cbd5e0;
+    border-radius: 10px;
+    background: #fff;
+    cursor: pointer;
+  }
+  .keypad button:active { background: #e2e8f0; }
+  .keypad button.op { background: #edf2f7; color: #2c5282; font-weight: 700; }
+  .keypad button.del { background: #fff5f5; color: #c53030; }
+  .keypad button.enter { background: #38a169; color: #fff; border-color: #38a169; }
+
+  @media (max-width: 480px) {
+    h1 { font-size: 20px; }
+    .question-text { font-size: 28px; }
+    body { padding: 10px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- =========== 設定画面 =========== -->
+<div id="screen-config" class="card">
+  <h1>🧮 計算ドリル</h1>
+  <div class="subtitle">予習シリーズ4年上対応 / 毎回数値がランダムに変わります</div>
+
+  <div class="config-group">
+    <label class="config-label">📏 セッションの長さ</label>
+    <div class="option-grid" id="length-options">
+      <button class="option-btn" data-len="short">短め<br><small style="color:#718096">10問 / 5分</small></button>
+      <button class="option-btn" data-len="long">しっかり<br><small style="color:#718096">20問 / 10分</small></button>
+    </div>
+  </div>
+
+  <div class="config-group">
+    <label class="config-label">🎯 難易度</label>
+    <div class="option-grid" id="diff-options">
+      <button class="option-btn" data-diff="easy">やさしい</button>
+      <button class="option-btn" data-diff="normal">ふつう</button>
+      <button class="option-btn" data-diff="hard">むずかしい</button>
+      <button class="option-btn" data-diff="mix">ミックス<br><small style="color:#718096">易2/普6/難2</small></button>
+    </div>
+  </div>
+
+  <div class="config-group">
+    <label class="config-label">📚 出題範囲(複数選択OK)</label>
+    <div class="checkbox-grid" id="topic-options">
+      <button class="check-btn" data-topic="int">
+        <span class="mark">✓</span>
+        <span>整数の四則<br><small style="color:#718096">1〜5回</small></span>
+      </button>
+      <button class="check-btn" data-topic="dec">
+        <span class="mark">✓</span>
+        <span>小数の四則<br><small style="color:#718096">6回〜</small></span>
+      </button>
+      <button class="check-btn" data-topic="frac">
+        <span class="mark">✓</span>
+        <span>分数の四則<br><small style="color:#718096">下1回〜</small></span>
+      </button>
+      <button class="check-btn" data-topic="kufu">
+        <span class="mark">✓</span>
+        <span>工夫する計算<br><small style="color:#718096">分配・結合</small></span>
+      </button>
+      <button class="check-btn" data-topic="unit">
+        <span class="mark">✓</span>
+        <span>単位換算<br><small style="color:#718096">km/L/kg等</small></span>
+      </button>
+      <button class="check-btn" data-topic="inv">
+        <span class="mark">✓</span>
+        <span>逆算<br><small style="color:#718096">□を求める</small></span>
+      </button>
+      <button class="check-btn" data-topic="multi">
+        <span class="mark">✓</span>
+        <span>複合計算<br><small style="color:#718096">3・4項/ガチ勢</small></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="config-group">
+    <label class="config-label">⏱ 1問あたりの制限時間</label>
+    <div class="option-grid" id="pertime-options">
+      <button class="option-btn" data-pertime="20">20秒</button>
+      <button class="option-btn" data-pertime="30">30秒</button>
+      <button class="option-btn" data-pertime="45">45秒</button>
+      <button class="option-btn" data-pertime="60">60秒</button>
+      <button class="option-btn" data-pertime="90">90秒<br><small style="color:#718096">複合計算向け</small></button>
+      <button class="option-btn" data-pertime="0">なし</button>
+    </div>
+  </div>
+
+  <button class="primary-btn" id="start-btn">スタート</button>
+  <button class="secondary-btn" id="show-history-btn">📈 履歴を見る</button>
+</div>
+
+<!-- =========== セッション画面 =========== -->
+<div id="screen-session" class="hidden">
+  <div class="session-header">
+    <div class="timer" id="total-timer">00:00</div>
+    <div class="progress-text"><span id="q-current">1</span> / <span id="q-total">10</span> 問</div>
+  </div>
+
+  <div class="question-timer-bar" id="qtimer-bar-wrap">
+    <div class="question-timer-fill" id="qtimer-bar"></div>
+  </div>
+
+  <div class="question-box">
+    <div class="question-category" id="q-category"></div>
+    <div class="question-text" id="q-text"></div>
+  </div>
+
+  <!-- 分数/整数用: マス目入力 -->
+  <div id="fraction-input-area" class="hidden">
+    <div class="mark-input-row">
+      <div class="mark-cell">
+        <label class="mark-label">整数</label>
+        <input type="text" inputmode="none" class="mark-box" id="mark-whole" readonly>
+      </div>
+      <div class="mark-frac">
+        <div class="mark-cell">
+          <label class="mark-label">分子</label>
+          <input type="text" inputmode="none" class="mark-box" id="mark-num" readonly>
+        </div>
+        <div class="mark-line"></div>
+        <div class="mark-cell">
+          <label class="mark-label">分母</label>
+          <input type="text" inputmode="none" class="mark-box" id="mark-den" readonly>
+        </div>
+      </div>
+    </div>
+    <div class="mark-notice">
+      答えに応じて必要なマスだけ埋めよう / 必ず約分&帯分数で
+    </div>
+  </div>
+
+  <!-- 小数・整数用: 1行入力 -->
+  <div id="decimal-input-area" class="hidden">
+    <input type="text" inputmode="none" class="answer-input" id="answer-input" placeholder="答えを入力" readonly>
+  </div>
+
+  <div class="answer-hint" id="answer-hint"></div>
+
+  <!-- 数字キーパッド -->
+  <div class="keypad" id="keypad"></div>
+
+  <div id="feedback-area"></div>
+</div>
+
+<!-- =========== 結果画面 =========== -->
+<div id="screen-result" class="hidden">
+  <div class="card">
+    <div class="result-header">
+      <div style="font-size:15px;color:#666">正解数</div>
+      <div class="score"><span id="r-correct">0</span> / <span id="r-total">0</span></div>
+      <div class="rate" id="r-rate">正答率 0%</div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card"><div class="label">合計時間</div><div class="value" id="r-time">0:00</div></div>
+      <div class="stat-card"><div class="label">1問平均</div><div class="value" id="r-avg">0秒</div></div>
+      <div class="stat-card"><div class="label">最速</div><div class="value" id="r-fast">-</div></div>
+      <div class="stat-card"><div class="label">時間切れ</div><div class="value" id="r-timeout">0</div></div>
+    </div>
+
+    <div id="mistakes-section" class="hidden">
+      <h2 style="margin-top:20px">❌ 間違えた問題</h2>
+      <div class="mistakes-list" id="mistakes-list"></div>
+    </div>
+
+    <button class="primary-btn" id="retry-btn">もう一度やる(同じ設定)</button>
+    <button class="secondary-btn" id="back-config-btn">設定に戻る</button>
+  </div>
+</div>
+
+<!-- =========== 履歴画面 =========== -->
+<div id="screen-history" class="hidden">
+  <div class="card">
+    <h1>📈 学習履歴</h1>
+    <div class="tab-bar">
+      <button class="tab-btn active" data-tab="rate">正答率</button>
+      <button class="tab-btn" data-tab="speed">1問平均(秒)</button>
+    </div>
+    <canvas class="history-chart" id="history-canvas"></canvas>
+
+    <div class="stat-grid" id="history-stats"></div>
+
+    <h2 style="margin-top:16px">直近の履歴</h2>
+    <div id="history-list" style="max-height:300px;overflow-y:auto"></div>
+
+    <button class="secondary-btn" id="clear-history-btn" style="color:#c53030;border-color:#feb2b2">履歴を削除</button>
+    <button class="primary-btn" id="back-from-history-btn">戻る</button>
+  </div>
+</div>
+
+</div>
+
+<script>
+// ============================================================
+// データモデル & 計算ユーティリティ
+// ============================================================
+
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a; };
+const lcm = (a, b) => Math.abs(a * b) / gcd(a, b);
+const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+// 分数クラス
+class Frac {
+  constructor(n, d = 1) {
+    if (d === 0) throw new Error('div by 0');
+    if (d < 0) { n = -n; d = -d; }
+    const g = gcd(n, d);
+    this.n = n / g; this.d = d / g;
+  }
+  add(o) { return new Frac(this.n * o.d + o.n * this.d, this.d * o.d); }
+  sub(o) { return new Frac(this.n * o.d - o.n * this.d, this.d * o.d); }
+  mul(o) { return new Frac(this.n * o.n, this.d * o.d); }
+  div(o) { return new Frac(this.n * o.d, this.d * o.n); }
+  equals(o) { return this.n === o.n && this.d === o.d; }
+  toText() {
+    if (this.d === 1) return String(this.n);
+    // 帯分数表記か仮分数表記か
+    if (Math.abs(this.n) >= this.d) {
+      const whole = Math.trunc(this.n / this.d);
+      const rem = Math.abs(this.n % this.d);
+      if (rem === 0) return String(whole);
+      return `${whole} ${rem}/${this.d}`;
+    }
+    return `${this.n}/${this.d}`;
+  }
+  // 入力文字列との比較: "3/4", "1 2/3", "0.5"(分数と一致する場合) 対応
+  static parse(str) {
+    if (!str) return null;
+    str = str.trim().replace(/\s+/g, ' ');
+    // 帯分数 "1 2/3"
+    const mixedMatch = str.match(/^(-?\d+)\s+(\d+)\/(\d+)$/);
+    if (mixedMatch) {
+      const w = parseInt(mixedMatch[1]);
+      const n = parseInt(mixedMatch[2]);
+      const d = parseInt(mixedMatch[3]);
+      if (d === 0) return null;
+      const sign = w < 0 ? -1 : 1;
+      return new Frac(sign * (Math.abs(w) * d + n), d);
+    }
+    // 分数 "3/4"
+    const fracMatch = str.match(/^(-?\d+)\/(\d+)$/);
+    if (fracMatch) {
+      const n = parseInt(fracMatch[1]);
+      const d = parseInt(fracMatch[2]);
+      if (d === 0) return null;
+      return new Frac(n, d);
+    }
+    // 小数
+    if (/^-?\d+(\.\d+)?$/.test(str)) {
+      const num = parseFloat(str);
+      // 小数を分数に変換(有限小数のみ)
+      if (str.includes('.')) {
+        const parts = str.split('.');
+        const decimals = parts[1].length;
+        const denom = Math.pow(10, decimals);
+        return new Frac(Math.round(num * denom), denom);
+      }
+      return new Frac(parseInt(str), 1);
+    }
+    return null;
+  }
+  // 有限小数として表せるか
+  isTerminating() {
+    let d = this.d;
+    while (d % 2 === 0) d /= 2;
+    while (d % 5 === 0) d /= 5;
+    return d === 1;
+  }
+  toDecimal() { return this.n / this.d; }
+  // HTML表示用(縦書き分数)
+  toHTML() {
+    if (this.d === 1) return `<span>${this.n}</span>`;
+    if (Math.abs(this.n) >= this.d) {
+      const sign = this.n < 0 ? '-' : '';
+      const absN = Math.abs(this.n);
+      const whole = Math.trunc(absN / this.d);
+      const rem = absN % this.d;
+      if (rem === 0) return `<span>${this.n}</span>`;
+      return `<span class="frac mixed"><span class="whole">${sign}${whole}</span><span style="display:inline-flex;flex-direction:column"><span class="num">${rem}</span><span class="den">${this.d}</span></span></span>`;
+    }
+    return `<span class="frac"><span class="num">${this.n}</span><span class="den">${this.d}</span></span>`;
+  }
+}
+
+// ============================================================
+// 問題生成器
+// ============================================================
+
+// 範囲キー → 生成関数
+const generators = {
+  int: genInt,
+  dec: genDec,
+  frac: genFrac,
+  kufu: genKufu,
+  unit: genUnit,
+  inv: genInv,
+  multi: genMulti,
+};
+
+// 小数文字列をFracに変換
+function decStrToFrac(str) {
+  const s = String(str);
+  if (s.includes('.')) {
+    const parts = s.split('.');
+    const decimals = parts[1].length;
+    const denom = Math.pow(10, decimals);
+    return new Frac(Math.round(parseFloat(s) * denom), denom);
+  }
+  return new Frac(parseInt(s), 1);
+}
+
+// トークン配列を評価(×÷優先 → 左から+-)
+function evalTokensMulti(tokens) {
+  const stack = [tokens[0].value];
+  const ops = [];
+  for (let i = 1; i < tokens.length; i += 2) {
+    const op = tokens[i].value;
+    const next = tokens[i+1].value;
+    if (op === '×' || op === '÷') {
+      const top = stack.pop();
+      stack.push(op === '×' ? top.mul(next) : top.div(next));
+    } else {
+      stack.push(next);
+      ops.push(op);
+    }
+  }
+  let result = stack[0];
+  for (let i = 0; i < ops.length; i++) {
+    result = ops[i] === '+' ? result.add(stack[i+1]) : result.sub(stack[i+1]);
+  }
+  return result;
+}
+
+// 数値のつまらなさを避ける
+function isBoring(a, b) {
+  if (a === b) return true;
+  if (a === 0 || b === 0) return true;
+  if (a === 1 || b === 1) return true;
+  if (a % 10 === 0 && b % 10 === 0) return true;
+  return false;
+}
+
+// ▼ 整数の四則
+function genInt(diff) {
+  const ops = ['+', '-', '×', '÷'];
+  const op = pick(ops);
+  let a, b, ans, qText, category;
+
+  const ranges = {
+    easy:   { addsub: [10, 99], muld: [2, 9], divB: [2, 9] },
+    normal: { addsub: [100, 999], muld: [10, 99], divB: [2, 12] },
+    hard:   { addsub: [1000, 9999], muld: [100, 999], divB: [11, 99] },
+  };
+  const r = ranges[diff];
+
+  if (op === '+') {
+    do { a = rand(r.addsub[0], r.addsub[1]); b = rand(r.addsub[0], r.addsub[1]); } while (isBoring(a, b));
+    ans = a + b;
+    qText = `${a} + ${b}`;
+    category = '整数のたし算';
+  } else if (op === '-') {
+    do {
+      a = rand(r.addsub[0], r.addsub[1]);
+      b = rand(r.addsub[0], r.addsub[1]);
+      if (a < b) [a, b] = [b, a];
+    } while (isBoring(a, b));
+    ans = a - b;
+    qText = `${a} - ${b}`;
+    category = '整数のひき算';
+  } else if (op === '×') {
+    do { a = rand(r.muld[0], r.muld[1]); b = rand(r.muld[0], r.muld[1]); } while (isBoring(a, b));
+    ans = a * b;
+    qText = `${a} × ${b}`;
+    category = '整数のかけ算';
+  } else {
+    do {
+      b = rand(r.divB[0], r.divB[1]);
+      const q = rand(r.divB[0], 20);
+      a = b * q;
+    } while (b === 1 || a / b === 1);
+    ans = a / b;
+    qText = `${a} ÷ ${b}`;
+    category = '整数のわり算';
+  }
+
+  return { qText, qHTML: qText, answer: String(ans), category, answerHint: '整数で答えて' };
+}
+
+// ▼ 小数の四則
+function genDec(diff) {
+  const ops = ['+', '-', '×', '÷'];
+  const op = pick(ops);
+  let a, b, ans, qText, category;
+
+  const randDec = (min, max, decimals) => {
+    const v = rand(min * Math.pow(10, decimals), max * Math.pow(10, decimals));
+    return v / Math.pow(10, decimals);
+  };
+
+  const decDigits = diff === 'easy' ? 1 : (diff === 'normal' ? 2 : 2);
+  const range = diff === 'easy' ? [1, 9] : (diff === 'normal' ? [1, 20] : [1, 50]);
+
+  if (op === '+' || op === '-') {
+    a = randDec(range[0], range[1], decDigits);
+    b = randDec(range[0], range[1], decDigits);
+    if (op === '-' && a < b) [a, b] = [b, a];
+    const result = op === '+' ? a + b : a - b;
+    ans = Math.round(result * 100) / 100;
+    qText = `${a} ${op} ${b}`;
+    category = op === '+' ? '小数のたし算' : '小数のひき算';
+  } else if (op === '×') {
+    if (diff === 'easy') {
+      a = randDec(2, 9, 1); b = rand(2, 9);
+    } else if (diff === 'normal') {
+      a = randDec(1, 20, 1); b = randDec(1, 9, 1);
+    } else {
+      a = randDec(1, 50, 2); b = randDec(1, 20, 1);
+    }
+    const result = a * b;
+    ans = Math.round(result * 1000) / 1000;
+    qText = `${a} × ${b}`;
+    category = '小数のかけ算';
+  } else {
+    // わり算: 割り切れるように
+    b = randDec(diff === 'hard' ? 1 : 1, diff === 'hard' ? 9 : 9, 1);
+    const q = diff === 'easy' ? rand(2, 9) : randDec(1, 20, 1);
+    a = Math.round(b * q * 100) / 100;
+    ans = Math.round((a / b) * 1000) / 1000;
+    qText = `${a} ÷ ${b}`;
+    category = '小数のわり算';
+  }
+
+  // 小数の末尾の0を消す
+  const ansStr = String(ans);
+  return { qText, qHTML: qText, answer: ansStr, category, answerHint: '小数で答えて(例: 1.5)' };
+}
+
+// ▼ 分数の四則
+function genFrac(diff) {
+  const ops = ['+', '-', '×', '÷'];
+  const op = pick(ops);
+
+  const denMax = diff === 'easy' ? 6 : (diff === 'normal' ? 10 : 15);
+  const numMax = diff === 'easy' ? 5 : (diff === 'normal' ? 9 : 14);
+
+  const makeF = () => {
+    const d = rand(2, denMax);
+    const n = rand(1, Math.min(numMax, d * 2));
+    return new Frac(n, d);
+  };
+
+  let f1 = makeF(), f2 = makeF();
+  let ans, category;
+
+  if (op === '+') { ans = f1.add(f2); category = '分数のたし算'; }
+  else if (op === '-') {
+    // 負にならないよう入れ替え
+    if (f1.n * f2.d < f2.n * f1.d) [f1, f2] = [f2, f1];
+    ans = f1.sub(f2); category = '分数のひき算';
+  }
+  else if (op === '×') { ans = f1.mul(f2); category = '分数のかけ算'; }
+  else { ans = f1.div(f2); category = '分数のわり算'; }
+
+  const qHTML = `${f1.toHTML()} ${op} ${f2.toHTML()}`;
+  const qText = `${f1.toText()} ${op} ${f2.toText()}`;
+
+  return {
+    qText, qHTML,
+    answer: ans.toText(),
+    answerFrac: ans,
+    isFrac: true,
+    category,
+    answerHint: '約分して答えて(例: 3/4、帯分数は 1 2/3)'
+  };
+}
+
+// ▼ 工夫する計算 (分配法則・結合法則)
+function genKufu(diff) {
+  const patterns = ['dist_plus', 'dist_minus', 'assoc_mul', 'round_num'];
+  const pat = pick(patterns);
+
+  if (pat === 'dist_plus') {
+    // a×c + b×c = (a+b)×c
+    const c = pick([25, 125, 4, 8, 5]);
+    const a = rand(3, 20);
+    const b = rand(3, 20);
+    const ans = (a + b) * c;
+    return {
+      qText: `${a} × ${c} + ${b} × ${c}`,
+      qHTML: `${a} × ${c} + ${b} × ${c}`,
+      answer: String(ans),
+      category: '工夫する計算(分配法則)',
+      answerHint: `ヒント: (${a}+${b})×${c} にまとめる`
+    };
+  }
+  if (pat === 'dist_minus') {
+    const c = pick([25, 125, 4, 8, 5]);
+    const a = rand(10, 30);
+    const b = rand(3, a - 1);
+    const ans = (a - b) * c;
+    return {
+      qText: `${a} × ${c} - ${b} × ${c}`,
+      qHTML: `${a} × ${c} - ${b} × ${c}`,
+      answer: String(ans),
+      category: '工夫する計算(分配法則)',
+      answerHint: `ヒント: (${a}-${b})×${c} にまとめる`
+    };
+  }
+  if (pat === 'assoc_mul') {
+    // 25×a×4 や 125×a×8 のパターン
+    const combo = pick([[25, 4], [125, 8], [2, 5], [2, 50]]);
+    const mid = rand(3, 20);
+    const a = combo[0], b = combo[1];
+    // 順番をシャッフル
+    const nums = [a, mid, b];
+    for (let i = nums.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [nums[i], nums[j]] = [nums[j], nums[i]];
+    }
+    const ans = a * b * mid;
+    return {
+      qText: `${nums[0]} × ${nums[1]} × ${nums[2]}`,
+      qHTML: `${nums[0]} × ${nums[1]} × ${nums[2]}`,
+      answer: String(ans),
+      category: '工夫する計算(結合)',
+      answerHint: `ヒント: ${a}×${b}=${a*b} になる組を先に`
+    };
+  }
+  if (pat === 'round_num') {
+    // 99×a や 101×a のパターン
+    const base = pick([99, 101, 98, 102, 999]);
+    const a = rand(3, diff === 'easy' ? 15 : 50);
+    const ans = base * a;
+    return {
+      qText: `${base} × ${a}`,
+      qHTML: `${base} × ${a}`,
+      answer: String(ans),
+      category: '工夫する計算',
+      answerHint: `ヒント: ${base} = ${base === 99 ? '100-1' : base === 101 ? '100+1' : base === 98 ? '100-2' : base === 102 ? '100+2' : '1000-1'} と考える`
+    };
+  }
+}
+
+// ▼ 単位換算
+function genUnit(diff) {
+  const types = [
+    { // 長さ
+      from: 'km', to: 'm', factor: 1000, min: 1, max: 50,
+      decimals: diff === 'easy' ? 0 : (diff === 'normal' ? 1 : 2)
+    },
+    { from: 'm', to: 'cm', factor: 100, min: 1, max: 50, decimals: diff === 'easy' ? 0 : 1 },
+    { from: 'cm', to: 'mm', factor: 10, min: 1, max: 99, decimals: diff === 'easy' ? 0 : 1 },
+    // 重さ
+    { from: 'kg', to: 'g', factor: 1000, min: 1, max: 30, decimals: diff === 'easy' ? 0 : (diff === 'normal' ? 1 : 2) },
+    // 体積
+    { from: 'L', to: 'mL', factor: 1000, min: 1, max: 20, decimals: diff === 'easy' ? 0 : (diff === 'normal' ? 1 : 2) },
+    { from: 'L', to: 'dL', factor: 10, min: 1, max: 30, decimals: diff === 'easy' ? 0 : 1 },
+    // 時間
+    { from: '分', to: '秒', factor: 60, min: 1, max: 15, decimals: 0 },
+    { from: '時間', to: '分', factor: 60, min: 1, max: 5, decimals: 0 },
+  ];
+  // 逆方向もある
+  const type = pick(types);
+  const direction = Math.random() < 0.5 ? 'fwd' : 'rev';
+
+  if (direction === 'fwd') {
+    const v = type.decimals === 0 ? rand(type.min, type.max)
+            : Math.round(rand(type.min * Math.pow(10, type.decimals), type.max * Math.pow(10, type.decimals))) / Math.pow(10, type.decimals);
+    const ans = v * type.factor;
+    // 答えが整数または綺麗な小数になるか確認
+    const ansStr = String(Math.round(ans * 10000) / 10000);
+    return {
+      qText: `${v} ${type.from} = ? ${type.to}`,
+      qHTML: `${v} ${type.from} = <span style="color:#e53e3e">?</span> ${type.to}`,
+      answer: ansStr,
+      category: `単位換算(${type.from}→${type.to})`,
+      answerHint: `${type.from}→${type.to}は ×${type.factor}`
+    };
+  } else {
+    // 答えが綺麗になるように大きい方から生成
+    const v = type.decimals === 0 ? rand(type.min, type.max) * type.factor
+            : Math.round(rand(type.min, type.max) * type.factor);
+    const ans = v / type.factor;
+    const ansStr = String(Math.round(ans * 10000) / 10000);
+    return {
+      qText: `${v} ${type.to} = ? ${type.from}`,
+      qHTML: `${v} ${type.to} = <span style="color:#e53e3e">?</span> ${type.from}`,
+      answer: ansStr,
+      category: `単位換算(${type.to}→${type.from})`,
+      answerHint: `${type.to}→${type.from}は ÷${type.factor}`
+    };
+  }
+}
+
+// ▼ 逆算
+function genInv(diff) {
+  const ops = ['+', '-', '×', '÷'];
+  const op = pick(ops);
+  // □ + b = c のような形
+  // 位置(左オペランドが□ or 右オペランドが□) もランダム
+  const leftBlank = Math.random() < 0.5;
+
+  const range = diff === 'easy' ? [2, 20] : (diff === 'normal' ? [5, 99] : [10, 999]);
+  let a, b, c, qHTML, qText, ans;
+
+  if (op === '+') {
+    a = rand(range[0], range[1]); b = rand(range[0], range[1]);
+    c = a + b;
+    if (leftBlank) { ans = a; qText = `□ + ${b} = ${c}`; }
+    else { ans = b; qText = `${a} + □ = ${c}`; }
+  } else if (op === '-') {
+    a = rand(range[0], range[1]); b = rand(range[0], Math.max(range[0], a));
+    if (b > a) [a, b] = [b, a];
+    c = a - b;
+    if (leftBlank) { ans = a; qText = `□ - ${b} = ${c}`; }
+    else { ans = b; qText = `${a} - □ = ${c}`; }
+  } else if (op === '×') {
+    const smallRange = diff === 'easy' ? [2, 9] : (diff === 'normal' ? [2, 15] : [2, 25]);
+    a = rand(smallRange[0], smallRange[1]); b = rand(smallRange[0], smallRange[1]);
+    c = a * b;
+    if (leftBlank) { ans = a; qText = `□ × ${b} = ${c}`; }
+    else { ans = b; qText = `${a} × □ = ${c}`; }
+  } else {
+    const smallRange = diff === 'easy' ? [2, 9] : (diff === 'normal' ? [2, 15] : [2, 25]);
+    b = rand(smallRange[0], smallRange[1]);
+    c = rand(smallRange[0], smallRange[1]);
+    a = b * c;
+    if (leftBlank) { ans = a; qText = `□ ÷ ${b} = ${c}`; }
+    else { ans = b; qText = `${a} ÷ □ = ${c}`; }
+  }
+
+  qHTML = qText.replace('□', '<span style="color:#e53e3e;font-weight:900">□</span>');
+  return {
+    qText, qHTML,
+    answer: String(ans),
+    category: `逆算(${op})`,
+    answerHint: '□に入る数を答えて'
+  };
+}
+
+// ▼ 複合計算(3項・4項、整数/小数/分数/混合)
+function genMulti(diff) {
+  // 数の種類と項数はランダム
+  const numKinds = ['int', 'dec', 'frac', 'mixed'];
+  const kind = pick(numKinds);
+  const terms = pick([3, 3, 4]); // 3項の方がやや多め
+
+  const maxRetries = 100;
+  for (let retry = 0; retry < maxRetries; retry++) {
+    try {
+      const tokens = [];
+      const displayParts = [];
+      const htmlParts = [];
+
+      const makeNum = (kindForThis) => {
+        if (kindForThis === 'int') {
+          const range = diff === 'easy' ? [2, 9] : (diff === 'normal' ? [2, 12] : [2, 15]);
+          const v = rand(range[0], range[1]);
+          const f = new Frac(v, 1);
+          return { frac: f, display: String(v), html: String(v) };
+        }
+        if (kindForThis === 'dec') {
+          const options = diff === 'easy'
+            ? [0.5, 1.5, 2.5, 0.2, 0.4]
+            : diff === 'normal'
+            ? [0.5, 0.25, 0.75, 1.5, 2.5, 0.2, 0.4, 0.8, 1.2, 3.5]
+            : [0.5, 0.25, 0.75, 0.125, 1.5, 2.5, 0.2, 0.4, 0.8, 1.2, 1.6, 3.5];
+          const v = pick(options);
+          return { frac: decStrToFrac(v), display: String(v), html: String(v) };
+        }
+        // frac
+        const denMax = diff === 'easy' ? 5 : (diff === 'normal' ? 8 : 10);
+        const d = rand(2, denMax);
+        const n = rand(1, Math.min(d * 2 - 1, 9));
+        const f = new Frac(n, d);
+        return { frac: f, display: f.toText(), html: f.toHTML() };
+      };
+
+      const getKind = () => {
+        if (kind === 'mixed') return pick(['int', 'dec', 'frac']);
+        return kind;
+      };
+
+      // 演算子の生成
+      // 整数の場合: わり算はほぼ禁止(分数答えを避ける)
+      const ops = [];
+      for (let i = 0; i < terms - 1; i++) {
+        if (kind === 'int') {
+          ops.push(pick(['+', '-', '×', '+', '-', '×'])); // ÷なし
+        } else {
+          ops.push(pick(['+', '-', '×', '÷']));
+        }
+      }
+
+      // 項の生成
+      const t1 = makeNum(getKind());
+      tokens.push({ type: 'num', value: t1.frac });
+      displayParts.push(t1.display);
+      htmlParts.push(t1.html);
+      for (let i = 0; i < terms - 1; i++) {
+        const t = makeNum(getKind());
+        tokens.push({ type: 'op', value: ops[i] });
+        tokens.push({ type: 'num', value: t.frac });
+        displayParts.push(ops[i], t.display);
+        htmlParts.push(ops[i], t.html);
+      }
+
+      const result = evalTokensMulti(tokens);
+
+      // バリデーション
+      if (result.n < 0) continue;
+      if (Math.abs(result.n) > 99999) continue;
+
+      // 答えのキレイさチェック
+      if (kind === 'int') {
+        if (result.d !== 1) continue;
+      } else if (kind === 'dec') {
+        if (!result.isTerminating()) continue;
+        const decStr = String(result.toDecimal());
+        if (decStr.includes('.') && decStr.split('.')[1].length > 3) continue;
+      } else if (kind === 'frac') {
+        if (result.d > 60) continue;
+      } else { // mixed
+        if (result.d > 100) continue;
+      }
+
+      if (result.n === 0 && Math.random() < 0.7) continue;
+
+      // 途中計算で負にならないか
+      let intermediateNegative = false;
+      {
+        const stack = [tokens[0].value];
+        const opStack = [];
+        for (let i = 1; i < tokens.length; i += 2) {
+          const op = tokens[i].value;
+          const next = tokens[i+1].value;
+          if (op === '×' || op === '÷') {
+            const top = stack.pop();
+            const r = op === '×' ? top.mul(next) : top.div(next);
+            if (r.n < 0) { intermediateNegative = true; break; }
+            stack.push(r);
+          } else {
+            stack.push(next);
+            opStack.push(op);
+          }
+        }
+        if (!intermediateNegative) {
+          let r = stack[0];
+          for (let i = 0; i < opStack.length; i++) {
+            r = opStack[i] === '+' ? r.add(stack[i+1]) : r.sub(stack[i+1]);
+            if (r.n < 0) { intermediateNegative = true; break; }
+          }
+        }
+      }
+      if (intermediateNegative) continue;
+
+      // 答えの表現
+      let answerText, isFrac = false;
+      let answerFrac = result;
+      if (kind === 'int') {
+        answerText = result.toText();
+      } else if (kind === 'dec') {
+        answerText = String(result.toDecimal());
+      } else {
+        answerText = result.toText();
+        isFrac = true;
+      }
+
+      // カテゴリラベル
+      const kindLabel = { int: '整数', dec: '小数', frac: '分数', mixed: '混合' }[kind];
+      const category = `複合計算 ${terms}項(${kindLabel})`;
+
+      // ヒント
+      let answerHint;
+      if (kind === 'int') answerHint = '×÷を先に計算';
+      else if (kind === 'dec') answerHint = '×÷を先に、小数で答えて';
+      else if (kind === 'frac') answerHint = '×÷を先に、約分して答えて';
+      else answerHint = '小数と分数は統一してから計算';
+
+      return {
+        qText: displayParts.join(' '),
+        qHTML: htmlParts.join(' '),
+        answer: answerText,
+        answerFrac: isFrac ? answerFrac : undefined,
+        isFrac,
+        category,
+        answerHint,
+      };
+    } catch (e) {
+      continue;
+    }
+  }
+  // 失敗時は簡単な整数問題を返す
+  const a = rand(2, 9), b = rand(2, 9), c = rand(2, 9);
+  return {
+    qText: `${a} + ${b} + ${c}`,
+    qHTML: `${a} + ${b} + ${c}`,
+    answer: String(a + b + c),
+    category: '複合計算 3項(整数)',
+    answerHint: '左から順に',
+  };
+}
+
+// ============================================================
+// 状態管理
+// ============================================================
+
+let config = {
+  length: 'short',
+  difficulty: 'normal',
+  topics: ['int', 'dec'],
+  perTime: 30,
+};
+
+let session = null; // { questions, current, answers, startTime, totalTimeLimit }
+
+const HISTORY_KEY = 'keisan_drill_history_v1';
+
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch { return []; }
+}
+
+function saveHistory(rec) {
+  const h = loadHistory();
+  h.push(rec);
+  // 最新100件だけ保存
+  if (h.length > 100) h.splice(0, h.length - 100);
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(h));
+}
+
+// ============================================================
+// 設定画面
+// ============================================================
+
+function initConfigScreen() {
+  // 長さ
+  document.querySelectorAll('#length-options .option-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#length-options .option-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      config.length = btn.dataset.len;
+    });
+  });
+  // 難易度
+  document.querySelectorAll('#diff-options .option-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#diff-options .option-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      config.difficulty = btn.dataset.diff;
+    });
+  });
+  // トピック(複数選択)
+  document.querySelectorAll('#topic-options .check-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      btn.classList.toggle('checked');
+      const topic = btn.dataset.topic;
+      if (btn.classList.contains('checked')) {
+        if (!config.topics.includes(topic)) config.topics.push(topic);
+      } else {
+        config.topics = config.topics.filter(t => t !== topic);
+      }
+    });
+  });
+  // 1問時間
+  document.querySelectorAll('#pertime-options .option-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#pertime-options .option-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      config.perTime = parseInt(btn.dataset.pertime);
+    });
+  });
+
+  // 初期選択
+  document.querySelector('[data-len="short"]').classList.add('selected');
+  document.querySelector('[data-diff="normal"]').classList.add('selected');
+  document.querySelector('[data-topic="int"]').classList.add('checked');
+  document.querySelector('[data-topic="dec"]').classList.add('checked');
+  document.querySelector('[data-pertime="30"]').classList.add('selected');
+
+  document.getElementById('start-btn').addEventListener('click', () => {
+    if (config.topics.length === 0) {
+      alert('出題範囲を1つ以上選んでください');
+      return;
+    }
+    startSession();
+  });
+
+  document.getElementById('show-history-btn').addEventListener('click', showHistory);
+}
+
+// ============================================================
+// セッション
+// ============================================================
+
+function startSession() {
+  const numQuestions = config.length === 'short' ? 10 : 20;
+  const totalTimeLimit = config.length === 'short' ? 5 * 60 : 10 * 60;
+
+  // ミックス難易度の場合、問題ごとの難易度配列を作る(2:6:2の比率)
+  const difficulties = [];
+  if (config.difficulty === 'mix') {
+    const easyCount = Math.round(numQuestions * 0.2);
+    const hardCount = Math.round(numQuestions * 0.2);
+    const normalCount = numQuestions - easyCount - hardCount;
+    for (let i = 0; i < easyCount; i++) difficulties.push('easy');
+    for (let i = 0; i < normalCount; i++) difficulties.push('normal');
+    for (let i = 0; i < hardCount; i++) difficulties.push('hard');
+    // シャッフル(ただし最初の2問はeasy優先で助走しやすく)
+    const firstEasy = difficulties.filter(d => d === 'easy').slice(0, 1);
+    const rest = [];
+    let usedEasy = 0;
+    for (const d of difficulties) {
+      if (d === 'easy' && usedEasy < 1) { usedEasy++; continue; }
+      rest.push(d);
+    }
+    // restをシャッフル
+    for (let i = rest.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [rest[i], rest[j]] = [rest[j], rest[i]];
+    }
+    difficulties.length = 0;
+    difficulties.push(...firstEasy, ...rest);
+  } else {
+    for (let i = 0; i < numQuestions; i++) difficulties.push(config.difficulty);
+  }
+
+  const questions = [];
+  for (let i = 0; i < numQuestions; i++) {
+    const topic = pick(config.topics);
+    const gen = generators[topic];
+    const q = gen(difficulties[i]);
+    q._diff = difficulties[i]; // 後で参照できるよう保持
+    questions.push(q);
+  }
+
+  session = {
+    questions,
+    current: 0,
+    answers: [], // { question, userAnswer, correct, time, timedOut }
+    startTime: Date.now(),
+    totalTimeLimit,
+    questionStartTime: Date.now(),
+    qTimerInterval: null,
+    totalTimerInterval: null,
+  };
+
+  showScreen('session');
+  document.getElementById('q-total').textContent = numQuestions;
+  buildKeypad();
+  renderQuestion();
+  startTotalTimer();
+}
+
+function startTotalTimer() {
+  const update = () => {
+    const elapsed = Math.floor((Date.now() - session.startTime) / 1000);
+    const remain = session.totalTimeLimit - elapsed;
+    const el = document.getElementById('total-timer');
+    if (remain <= 0) {
+      // 時間超過: 延長モード(自動終了せず、経過時間を赤で表示)
+      const over = -remain;
+      const m = Math.floor(over / 60);
+      const s = over % 60;
+      el.textContent = `+${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+      el.classList.remove('warning');
+      el.classList.add('danger');
+      return;
+    }
+    const m = Math.floor(remain / 60);
+    const s = remain % 60;
+    el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    el.classList.remove('warning', 'danger');
+    if (remain <= 30) el.classList.add('danger');
+    else if (remain <= 60) el.classList.add('warning');
+  };
+  update();
+  session.totalTimerInterval = setInterval(update, 250);
+}
+
+function renderQuestion() {
+  const q = session.questions[session.current];
+  document.getElementById('q-current').textContent = session.current + 1;
+  // ミックスモードの場合、難易度バッジを添える
+  let categoryText = q.category;
+  if (config.difficulty === 'mix' && q._diff) {
+    const badge = { easy: '★', normal: '★★', hard: '★★★' }[q._diff] || '';
+    categoryText = `${badge} ${q.category}`;
+  }
+  document.getElementById('q-category').textContent = categoryText;
+  document.getElementById('q-text').innerHTML = q.qHTML;
+  document.getElementById('answer-hint').textContent = q.answerHint || '';
+  document.getElementById('feedback-area').innerHTML = '';
+
+  // 入力モードを決定: 分数問題、もしくは複合計算で答えが分数の可能性がある場合 → マス目式
+  //                小数答え確定、または整数答え確定(逆算など) → 1行入力
+  const inputMode = determineInputMode(q);
+  q._inputMode = inputMode;
+  setInputMode(inputMode);
+
+  session.questionStartTime = Date.now();
+  startQuestionTimer();
+}
+
+// 入力モードを決定
+function determineInputMode(q) {
+  // 分数問題: マス目
+  if (q.isFrac) return 'fraction';
+  // 答えが分数形式(帯分数 or 分数) → マス目
+  if (q.answer && /\//.test(q.answer)) return 'fraction';
+  // 小数を含む答え、または整数答え → 1行入力
+  return 'decimal';
+}
+
+function setInputMode(mode) {
+  const fracArea = document.getElementById('fraction-input-area');
+  const decArea = document.getElementById('decimal-input-area');
+  if (mode === 'fraction') {
+    fracArea.classList.remove('hidden');
+    decArea.classList.add('hidden');
+    // マスをクリア
+    ['mark-whole', 'mark-num', 'mark-den'].forEach(id => {
+      document.getElementById(id).value = '';
+      document.getElementById(id).classList.remove('active');
+    });
+    // デフォルトで整数マスをアクティブに
+    document.getElementById('mark-whole').classList.add('active');
+    session.activeMark = 'whole';
+  } else {
+    fracArea.classList.add('hidden');
+    decArea.classList.remove('hidden');
+    document.getElementById('answer-input').value = '';
+  }
+  // キーパッドを再構築(モードによってキーが変わる)
+  buildKeypad();
+}
+
+function startQuestionTimer() {
+  clearInterval(session.qTimerInterval);
+  const bar = document.getElementById('qtimer-bar');
+  const wrap = document.getElementById('qtimer-bar-wrap');
+
+  if (config.perTime === 0) {
+    wrap.style.visibility = 'hidden';
+    return;
+  }
+  wrap.style.visibility = 'visible';
+
+  bar.style.width = '100%';
+  const limit = config.perTime * 1000;
+  const update = () => {
+    const elapsed = Date.now() - session.questionStartTime;
+    const remain = limit - elapsed;
+    if (remain <= 0) {
+      bar.style.width = '0%';
+      handleTimeout();
+      return;
+    }
+    bar.style.width = `${(remain / limit) * 100}%`;
+  };
+  session.qTimerInterval = setInterval(update, 100);
+}
+
+function handleTimeout() {
+  clearInterval(session.qTimerInterval);
+  const q = session.questions[session.current];
+  const timeSpent = (Date.now() - session.questionStartTime) / 1000;
+  session.answers.push({
+    question: q,
+    userAnswer: '(時間切れ)',
+    correct: false,
+    time: timeSpent,
+    timedOut: true,
+  });
+
+  showFeedback('timeout', q);
+  setTimeout(nextQuestion, 1500);
+}
+
+function submitAnswer() {
+  const q = session.questions[session.current];
+  let input;
+
+  if (q._inputMode === 'fraction') {
+    // マス目から読む
+    const w = document.getElementById('mark-whole').value.trim();
+    const n = document.getElementById('mark-num').value.trim();
+    const d = document.getElementById('mark-den').value.trim();
+    // 何も入力されてなければ未入力とみなす
+    if (!w && !n && !d) return;
+    // 分子だけ、または分母だけ入力は無効
+    if ((n && !d) || (!n && d)) {
+      // 注意フィードバック
+      const area = document.getElementById('feedback-area');
+      area.innerHTML = `<div class="feedback wrong">⚠️ 分子と分母の両方を入力してね</div>`;
+      setTimeout(() => { area.innerHTML = ''; }, 1500);
+      return;
+    }
+    input = composeFracAnswer(w, n, d);
+  } else {
+    input = document.getElementById('answer-input').value.trim();
+    if (!input) return;
+  }
+
+  clearInterval(session.qTimerInterval);
+  const timeSpent = (Date.now() - session.questionStartTime) / 1000;
+  const correct = checkAnswer(input, q);
+
+  session.answers.push({
+    question: q,
+    userAnswer: input,
+    correct,
+    time: timeSpent,
+    timedOut: false,
+  });
+
+  showFeedback(correct ? 'correct' : 'wrong', q);
+  setTimeout(nextQuestion, correct ? 700 : 1800);
+}
+
+// マス入力から文字列表現を組み立て
+function composeFracAnswer(w, n, d) {
+  // 整数のみ
+  if (w && !n && !d) return w;
+  // 真分数(整数マス空欄)
+  if (!w && n && d) return `${n}/${d}`;
+  // 帯分数
+  if (w && n && d) return `${w} ${n}/${d}`;
+  // フォールバック(分数部のみ)
+  if (n && d) return `${n}/${d}`;
+  if (w) return w;
+  return '';
+}
+
+function checkAnswer(input, q) {
+  // 分数問題(マス目式): 約分済み & 帯分数必須でチェック
+  if (q._inputMode === 'fraction') {
+    return checkFractionAnswer(input, q);
+  }
+  // 数値比較
+  const userNum = parseFloat(input);
+  const ansNum = parseFloat(q.answer);
+  if (!isNaN(userNum) && !isNaN(ansNum)) {
+    return Math.abs(userNum - ansNum) < 0.0001;
+  }
+  return input === q.answer;
+}
+
+// 分数答えの厳密チェック
+// 1. 値が正しいか
+// 2. 約分済みか(6/8 はダメ、3/4 が正解)
+// 3. 帯分数化されているか(7/4 はダメ、1 3/4 が正解)
+function checkFractionAnswer(input, q) {
+  // 正解の Frac を取得
+  const correctFrac = q.answerFrac || Frac.parse(q.answer);
+  if (!correctFrac) return false;
+
+  // 入力をパース
+  const parsed = Frac.parse(input);
+  if (!parsed) return false;
+
+  // 値が一致しない → 不正解
+  if (!parsed.equals(correctFrac)) return false;
+
+  // 入力形式の厳密チェック
+  // マス目式の場合、入力は以下のいずれか:
+  //   "5"        (整数のみ)       → 整数マスだけ
+  //   "3/4"      (真分数)         → 分数マスだけ
+  //   "1 3/4"    (帯分数)         → フル入力
+  // 空欄のパターンで既に composeFracAnswer が適切な形に組んでくれているので、
+  // あとは「約分済みか」「仮分数になってないか」をチェック
+
+  // 入力文字列から数値要素を取り出す
+  const mixedMatch = input.match(/^(\d+)\s+(\d+)\/(\d+)$/);
+  const fracMatch = input.match(/^(\d+)\/(\d+)$/);
+  const intMatch = input.match(/^(\d+)$/);
+
+  if (mixedMatch) {
+    // 帯分数形式
+    const w = parseInt(mixedMatch[1]);
+    const n = parseInt(mixedMatch[2]);
+    const d = parseInt(mixedMatch[3]);
+    if (d === 0) return false;
+    // 分子 < 分母 でなければダメ(= 仮分数を帯分数に化けさせてない)
+    if (n >= d) return false;
+    // 約分済みか
+    if (gcd(n, d) !== 1) return false;
+    return true;
+  }
+  if (fracMatch) {
+    // 真分数形式: 分子 < 分母 であるべき。仮分数はNG
+    const n = parseInt(fracMatch[1]);
+    const d = parseInt(fracMatch[2]);
+    if (d === 0) return false;
+    if (n >= d) return false; // 仮分数NG
+    if (gcd(n, d) !== 1) return false; // 約分されてない
+    return true;
+  }
+  if (intMatch) {
+    // 整数形式: 正解が整数なら OK
+    return correctFrac.d === 1;
+  }
+  return false;
+}
+
+function showFeedback(type, q) {
+  const area = document.getElementById('feedback-area');
+  if (type === 'correct') {
+    area.innerHTML = `<div class="feedback correct">⭕ 正解!</div>`;
+  } else if (type === 'wrong') {
+    area.innerHTML = `<div class="feedback wrong">❌ 不正解 / 答え: ${q.answer}</div>`;
+  } else {
+    area.innerHTML = `<div class="feedback timeout">⏰ 時間切れ / 答え: ${q.answer}</div>`;
+  }
+}
+
+function nextQuestion() {
+  session.current++;
+  if (session.current >= session.questions.length) {
+    endSession('completed');
+    return;
+  }
+  renderQuestion();
+}
+
+function endSession(reason) {
+  clearInterval(session.qTimerInterval);
+  clearInterval(session.totalTimerInterval);
+
+  // 未回答を埋める(totalタイムアウト時)
+  while (session.answers.length < session.questions.length) {
+    session.answers.push({
+      question: session.questions[session.answers.length],
+      userAnswer: '(未回答)',
+      correct: false,
+      time: 0,
+      timedOut: true,
+    });
+  }
+
+  const correctCount = session.answers.filter(a => a.correct).length;
+  const totalCount = session.answers.length;
+  const rate = Math.round((correctCount / totalCount) * 100);
+  const totalTime = Math.floor((Date.now() - session.startTime) / 1000);
+  const avgTime = session.answers.length > 0
+    ? session.answers.reduce((s, a) => s + a.time, 0) / session.answers.length
+    : 0;
+  const timeouts = session.answers.filter(a => a.timedOut).length;
+  const correctAnswers = session.answers.filter(a => a.correct);
+  const fastestTime = correctAnswers.length > 0
+    ? Math.min(...correctAnswers.map(a => a.time))
+    : null;
+
+  // 履歴に保存
+  saveHistory({
+    date: new Date().toISOString(),
+    config: {...config},
+    correct: correctCount,
+    total: totalCount,
+    rate,
+    totalTime,
+    avgTime: Math.round(avgTime * 10) / 10,
+    timeouts,
+  });
+
+  renderResult(correctCount, totalCount, rate, totalTime, avgTime, fastestTime, timeouts);
+  showScreen('result');
+}
+
+function renderResult(correct, total, rate, totalTime, avgTime, fastestTime, timeouts) {
+  document.getElementById('r-correct').textContent = correct;
+  document.getElementById('r-total').textContent = total;
+  document.getElementById('r-rate').textContent = `正答率 ${rate}%`;
+  document.getElementById('r-time').textContent = `${Math.floor(totalTime/60)}:${String(totalTime%60).padStart(2,'0')}`;
+  document.getElementById('r-avg').textContent = `${Math.round(avgTime * 10) / 10}秒`;
+  document.getElementById('r-fast').textContent = fastestTime !== null ? `${Math.round(fastestTime * 10) / 10}秒` : '-';
+  document.getElementById('r-timeout').textContent = timeouts;
+
+  // 間違えた問題
+  const mistakes = session.answers.filter(a => !a.correct);
+  if (mistakes.length > 0) {
+    document.getElementById('mistakes-section').classList.remove('hidden');
+    const list = document.getElementById('mistakes-list');
+    list.innerHTML = mistakes.map(m => `
+      <div class="mistake-item">
+        <div class="q">${m.question.qText}  =  ${m.question.answer}</div>
+        <div class="detail">あなたの答え: ${m.userAnswer} / ${m.question.category}${m.timedOut ? ' / 時間切れ' : ''}</div>
+      </div>
+    `).join('');
+  } else {
+    document.getElementById('mistakes-section').classList.add('hidden');
+  }
+}
+
+// ============================================================
+// キーパッド
+// ============================================================
+
+function buildKeypad() {
+  const keypad = document.getElementById('keypad');
+  keypad.innerHTML = '';
+
+  const q = session.questions[session.current];
+  const mode = q._inputMode;
+
+  const addKey = (label, handler, cls) => {
+    const btn = document.createElement('button');
+    btn.textContent = label;
+    if (cls) btn.classList.add(cls);
+    btn.addEventListener('click', (e) => { e.preventDefault(); handler(); });
+    keypad.appendChild(btn);
+  };
+
+  if (mode === 'fraction') {
+    // マス目モード: 数字キー + マス切替 + 削除 + 決定
+    // 1〜9 と 0
+    ['7', '8', '9', '4', '5', '6', '1', '2', '3'].forEach(n => {
+      addKey(n, () => inputToMark(n));
+    });
+    // 最下段: マス移動、0、決定/削除
+    addKey('↔', moveToNextMark, 'op');
+    addKey('0', () => inputToMark('0'));
+    addKey('⌫', deleteFromMark, 'del');
+    // 決定ボタン(大きめに別行で)
+    addKey('決定', submitAnswer, 'enter');
+  } else {
+    // 小数・整数モード: 従来のキーパッド
+    ['7', '8', '9', '4', '5', '6', '1', '2', '3'].forEach(n => {
+      addKey(n, () => inputToDecimal(n));
+    });
+    // 最下段
+    addKey('.', () => inputToDecimal('.'), 'op');
+    addKey('0', () => inputToDecimal('0'));
+    addKey('⌫', deleteFromDecimal, 'del');
+    addKey('決定', submitAnswer, 'enter');
+  }
+}
+
+// マス目入力ヘルパー
+function inputToMark(ch) {
+  const id = getActiveMarkId();
+  const el = document.getElementById(id);
+  // 2桁まで
+  if (el.value.length >= 2) return;
+  el.value += ch;
+  // 自動移動はしない(誤操作を防ぐため、明示的な↔ボタンで移動する)
+}
+
+function deleteFromMark() {
+  const id = getActiveMarkId();
+  const el = document.getElementById(id);
+  if (el.value.length > 0) {
+    el.value = el.value.slice(0, -1);
+  } else {
+    // 空なら前のマスへ戻る
+    movePrevMark();
+  }
+}
+
+function getActiveMarkId() {
+  const key = session.activeMark || 'whole';
+  return { whole: 'mark-whole', num: 'mark-num', den: 'mark-den' }[key];
+}
+
+function setActiveMark(key) {
+  session.activeMark = key;
+  ['mark-whole', 'mark-num', 'mark-den'].forEach(id => {
+    document.getElementById(id).classList.remove('active');
+  });
+  document.getElementById(getActiveMarkId()).classList.add('active');
+}
+
+function moveToNextMark() {
+  const order = ['whole', 'num', 'den'];
+  const idx = order.indexOf(session.activeMark || 'whole');
+  const next = order[(idx + 1) % order.length];
+  setActiveMark(next);
+}
+
+function autoAdvanceMark() {
+  const order = ['whole', 'num', 'den'];
+  const idx = order.indexOf(session.activeMark || 'whole');
+  if (idx < order.length - 1) {
+    setActiveMark(order[idx + 1]);
+  }
+}
+
+function movePrevMark() {
+  const order = ['whole', 'num', 'den'];
+  const idx = order.indexOf(session.activeMark || 'whole');
+  if (idx > 0) {
+    setActiveMark(order[idx - 1]);
+  }
+}
+
+// 小数モード入力ヘルパー
+function inputToDecimal(ch) {
+  const input = document.getElementById('answer-input');
+  // 小数点の重複を防ぐ
+  if (ch === '.' && input.value.includes('.')) return;
+  input.value += ch;
+}
+
+function deleteFromDecimal() {
+  const input = document.getElementById('answer-input');
+  input.value = input.value.slice(0, -1);
+}
+
+// ============================================================
+// 履歴画面
+// ============================================================
+
+let historyChartTab = 'rate';
+
+function showHistory() {
+  showScreen('history');
+  renderHistory();
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      historyChartTab = btn.dataset.tab;
+      renderHistoryChart();
+    });
+  });
+}
+
+function renderHistory() {
+  const history = loadHistory();
+  const statsEl = document.getElementById('history-stats');
+  const listEl = document.getElementById('history-list');
+
+  if (history.length === 0) {
+    statsEl.innerHTML = '<div class="stat-card" style="grid-column:span 2"><div class="label">まだ履歴がありません</div></div>';
+    listEl.innerHTML = '';
+    renderHistoryChart();
+    return;
+  }
+
+  // 集計
+  const totalSessions = history.length;
+  const avgRate = Math.round(history.reduce((s, h) => s + h.rate, 0) / totalSessions);
+  const avgSpeed = (history.reduce((s, h) => s + h.avgTime, 0) / totalSessions).toFixed(1);
+  const best = Math.max(...history.map(h => h.rate));
+
+  statsEl.innerHTML = `
+    <div class="stat-card"><div class="label">セッション数</div><div class="value">${totalSessions}</div></div>
+    <div class="stat-card"><div class="label">平均正答率</div><div class="value">${avgRate}%</div></div>
+    <div class="stat-card"><div class="label">平均1問時間</div><div class="value">${avgSpeed}秒</div></div>
+    <div class="stat-card"><div class="label">最高正答率</div><div class="value">${best}%</div></div>
+  `;
+
+  // 一覧(新しい順)
+  listEl.innerHTML = history.slice().reverse().slice(0, 30).map(h => {
+    const d = new Date(h.date);
+    const dateStr = `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+    const diffLabel = { easy: 'やさ', normal: 'ふつ', hard: 'むず' }[h.config.difficulty] || '';
+    return `
+      <div style="padding:8px 10px;margin-bottom:4px;background:#f7fafc;border-radius:8px;display:flex;justify-content:space-between;align-items:center;font-size:13px">
+        <div>
+          <div style="color:#666;font-size:11px">${dateStr} / ${diffLabel}</div>
+          <div style="font-weight:600">${h.correct}/${h.total}問 (${h.rate}%)</div>
+        </div>
+        <div style="color:#718096;font-size:12px">${h.avgTime}秒/問</div>
+      </div>
+    `;
+  }).join('');
+
+  renderHistoryChart();
+}
+
+function renderHistoryChart() {
+  const canvas = document.getElementById('history-canvas');
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.scale(dpr, dpr);
+
+  const w = rect.width, h = rect.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const history = loadHistory();
+  if (history.length === 0) {
+    ctx.fillStyle = '#a0aec0';
+    ctx.font = '13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('データがありません', w / 2, h / 2);
+    return;
+  }
+
+  // データ取得
+  const data = historyChartTab === 'rate'
+    ? history.map(h => h.rate)
+    : history.map(h => h.avgTime);
+
+  const maxVal = historyChartTab === 'rate' ? 100 : Math.max(...data, 10) * 1.15;
+  const minVal = 0;
+
+  // 軸
+  const padding = { l: 30, r: 15, t: 15, b: 25 };
+  const chartW = w - padding.l - padding.r;
+  const chartH = h - padding.t - padding.b;
+
+  // グリッド
+  ctx.strokeStyle = '#edf2f7';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = padding.t + (chartH / 4) * i;
+    ctx.beginPath();
+    ctx.moveTo(padding.l, y);
+    ctx.lineTo(padding.l + chartW, y);
+    ctx.stroke();
+    // ラベル
+    ctx.fillStyle = '#a0aec0';
+    ctx.font = '10px sans-serif';
+    ctx.textAlign = 'right';
+    const val = maxVal - (maxVal - minVal) * (i / 4);
+    ctx.fillText(historyChartTab === 'rate' ? `${Math.round(val)}%` : `${val.toFixed(1)}s`, padding.l - 4, y + 3);
+  }
+
+  // 折れ線
+  if (data.length > 0) {
+    ctx.strokeStyle = historyChartTab === 'rate' ? '#3182ce' : '#dd6b20';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+
+    data.forEach((v, i) => {
+      const x = padding.l + (data.length === 1 ? chartW / 2 : (chartW / (data.length - 1)) * i);
+      const y = padding.t + chartH - ((v - minVal) / (maxVal - minVal)) * chartH;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    // 点
+    data.forEach((v, i) => {
+      const x = padding.l + (data.length === 1 ? chartW / 2 : (chartW / (data.length - 1)) * i);
+      const y = padding.t + chartH - ((v - minVal) / (maxVal - minVal)) * chartH;
+      ctx.fillStyle = historyChartTab === 'rate' ? '#3182ce' : '#dd6b20';
+      ctx.beginPath();
+      ctx.arc(x, y, 3, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+}
+
+// ============================================================
+// 画面切替
+// ============================================================
+
+function showScreen(name) {
+  ['config', 'session', 'result', 'history'].forEach(s => {
+    document.getElementById(`screen-${s}`).classList.toggle('hidden', s !== name);
+  });
+  window.scrollTo(0, 0);
+}
+
+// ============================================================
+// イベントバインド
+// ============================================================
+
+document.addEventListener('DOMContentLoaded', () => {
+  initConfigScreen();
+
+  document.getElementById('retry-btn').addEventListener('click', startSession);
+  document.getElementById('back-config-btn').addEventListener('click', () => showScreen('config'));
+  document.getElementById('back-from-history-btn').addEventListener('click', () => showScreen('config'));
+  document.getElementById('clear-history-btn').addEventListener('click', () => {
+    if (confirm('すべての履歴を削除しますか?')) {
+      localStorage.removeItem(HISTORY_KEY);
+      renderHistory();
+    }
+  });
+
+  // マスをタップしてアクティブ化
+  document.getElementById('mark-whole').addEventListener('click', () => setActiveMark('whole'));
+  document.getElementById('mark-num').addEventListener('click', () => setActiveMark('num'));
+  document.getElementById('mark-den').addEventListener('click', () => setActiveMark('den'));
+
+  // キーボード対応(PCで使う場合、モードに応じて分岐)
+  document.addEventListener('keydown', (e) => {
+    if (document.getElementById('screen-session').classList.contains('hidden')) return;
+    const q = session && session.questions[session.current];
+    if (!q) return;
+
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      submitAnswer();
+      return;
+    }
+
+    if (q._inputMode === 'fraction') {
+      if (e.key === 'Backspace') {
+        e.preventDefault();
+        deleteFromMark();
+      } else if (/^[0-9]$/.test(e.key)) {
+        e.preventDefault();
+        inputToMark(e.key);
+      } else if (e.key === 'Tab' || e.key === ' ' || e.key === '/') {
+        e.preventDefault();
+        moveToNextMark();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        moveToNextMark();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        movePrevMark();
+      }
+    } else {
+      if (e.key === 'Backspace') {
+        e.preventDefault();
+        deleteFromDecimal();
+      } else if (/^[0-9.]$/.test(e.key)) {
+        e.preventDefault();
+        inputToDecimal(e.key);
+      }
+    }
+  });
+});
+</script>
+</body>
+</html>
